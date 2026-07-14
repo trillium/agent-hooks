@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+# Local hook-firing / decisions / corrections logs, if written into the repo
+*.jsonl
+!tests/**/*.jsonl

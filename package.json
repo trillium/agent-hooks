@@ -1,0 +1,25 @@
+{
+  "name": "agent-hooks",
+  "version": "0.1.0",
+  "description": "Behavioral enforcement hooks for Claude Code agents — Stop and UserPromptSubmit guards that block promise-then-stop, decision deferral, verification hand-offs, unverified assertions, and hallucinated time estimates.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "hooks",
+    "agent",
+    "guardrails",
+    "behavioral-enforcement",
+    "bun",
+    "typescript"
+  ],
+  "scripts": {
+    "test": "bun test tests/",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "^1.1.0",
+    "typescript": "^5.5.0"
+  }
+}
