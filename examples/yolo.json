@@ -1,0 +1,8 @@
+{
+  "//": "Example YOLO / autonomous-mode state file. Place at ~/.claude/yolo.json",
+  "//2": "(user scope) or <project>/.claude/yolo.json (project scope), or point at",
+  "//3": "it with AGENT_HOOKS_YOLO_FILE. Set active=true to switch on the YOLO",
+  "//4": "guards (yolo-work-loop and yolo-deferral); false or absent leaves them off.",
+  "active": false,
+  "since": null
+}

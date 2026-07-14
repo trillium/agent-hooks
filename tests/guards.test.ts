@@ -22,10 +22,15 @@ import {
   parseYoloDecisions,
   extractOutstandingWork,
 } from '../hooks/lib/guards/yolo';
-import type { EnforcerState } from '../hooks/lib/enforcement';
+import type { BehaviorModule, EnforcerState } from '../hooks/lib/enforcement';
 
 const noYolo: EnforcerState = { yoloActive: false, stopHookActive: false, scratch: null };
 const yolo: EnforcerState = { yoloActive: true, stopHookActive: false, scratch: null };
+
+/** Evaluate a module's gate against state, narrowing the 'always' | fn union. */
+function gateOpen(mod: BehaviorModule, state: EnforcerState): boolean {
+  return mod.gate === 'always' || mod.gate(state);
+}
 
 describe('enforcement primitives', () => {
   it('stripQuotedSpans preserves length and neutralizes quoted content', () => {
@@ -117,8 +122,8 @@ describe('effort-time-guard', () => {
 
 describe('yolo-deferral', () => {
   it('blocks a deferral only when YOLO is active', () => {
-    expect(yoloDeferralModule.gate(noYolo)).toBe(false);
-    expect(yoloDeferralModule.gate(yolo)).toBe(true);
+    expect(gateOpen(yoloDeferralModule, noYolo)).toBe(false);
+    expect(gateOpen(yoloDeferralModule, yolo)).toBe(true);
     expect(yoloDeferralModule.check('Want me to proceed?', yolo).length).toBeGreaterThan(0);
   });
 });

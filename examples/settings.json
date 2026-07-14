@@ -1,0 +1,47 @@
+{
+  "//": "Example Claude Code settings wiring for agent-hooks. Copy the relevant",
+  "//2": "blocks into your ~/.claude/settings.json (user scope) or your project's",
+  "//3": ".claude/settings.json (project scope). Adjust the path in each command",
+  "//4": "to wherever you placed the hooks. The recommended setup is the single",
+  "//5": "all-guards Stop hook plus the redirect-detection UserPromptSubmit hook.",
+
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ~/.claude/hooks/agent-hooks/all-guards.ts"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun ~/.claude/hooks/agent-hooks/redirect-detection.ts"
+          }
+        ]
+      }
+    ]
+  },
+
+  "//subset": "Prefer a subset? Replace the single all-guards Stop entry above with",
+  "//subset2": "any combination of these independent entrypoints (each is one more",
+  "//subset3": "object in the Stop matcher's hooks array):",
+  "//subset4": "  bun ~/.claude/hooks/agent-hooks/yolo-mode-enforcer.ts",
+  "//subset5": "  bun ~/.claude/hooks/agent-hooks/continuation-guard.ts",
+  "//subset6": "  bun ~/.claude/hooks/agent-hooks/quality-guards.ts",
+  "//subset7": "  bun ~/.claude/hooks/agent-hooks/effort-time-guard.ts",
+
+  "//env": "Optional environment overrides (set under \"env\" or export in your shell):",
+  "//env2": "  AGENT_HOOKS_YOLO=1              force YOLO mode on",
+  "//env3": "  AGENT_HOOKS_YOLO_FILE=<path>   custom yolo.json state file",
+  "//env4": "  AGENT_HOOKS_SCRATCH=<path>     custom scratch/plan file for the work loop",
+  "//env5": "  AGENT_HOOKS_LOG=<path>         firing log (empty string disables)",
+  "//env6": "  AGENT_HOOKS_SUMMARY_SENTINEL=<regex>  extend the continuation summary-block exclusion"
+}
