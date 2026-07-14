@@ -134,6 +134,37 @@ Four always-on modules, evaluated in this order (first match wins):
 
 ---
 
+### orchestration-guard *(opt-in)*
+
+`hooks/lib/guards/orchestration.ts` · entrypoint `hooks/orchestration-guard.ts` · gate: **enabled AND not YOLO**
+
+For setups where the top-level agent is an **orchestrator** that should delegate implementation, not do it inline. **Not part of `all-guards`** — wire it separately, and only if you run an orchestrator/delegator pattern.
+
+**Detects:** the orchestrator producing implementation output directly:
+- `impl-code-block` — a fenced code block in a typed language (ts/tsx/js/go/python/rust/ruby/java/cpp/c/swift/kotlin/bash) with a 200+ char body.
+- `direct-edit-impl-file` — announcing an edit to a source file ("I'll edit config.ts", "let me update handler.go").
+- `here-is-impl` — "here's the implementation / code / fix / updated file".
+- `inline-implement` — "let me implement…", "I'll implement…", "I'll code this up".
+
+**Gate (two conditions, both required):**
+- `AGENT_HOOKS_ORCHESTRATION` set to `1`/`true`/`on`. Absent or off ⇒ the guard never fires. It is disabled by default.
+- YOLO mode inactive. YOLO means "stop adding ceremony, ship it", and delegation enforcement is ceremony by design, so the guard steps aside under YOLO.
+
+**Sanitized & configurable:** the nudge makes **no assumptions about your agent framework** — it names no specific agents, commands, or stores. It tells the orchestrator to "delegate, don't implement" and its valid output modes (delegate · synthesize · route), filling two slots from env so the message speaks your system's language:
+- `AGENT_HOOKS_ORCHESTRATION_DELEGATE` — how to delegate in your setup (a spawn command, a sub-agent call). Generic default if unset.
+- `AGENT_HOOKS_ORCHESTRATION_ALLOWED` — what the orchestrator may write directly (plans, docs, tracking entries). Generic default if unset.
+
+**In action (default nudge):**
+```
+in:  "I'll edit config.ts to add the retry wrapper."
+out: 🔴 ORCHESTRATION MODE — delegate, don't implement
+     Implementation pattern detected: [direct-edit-impl-file]
+     As orchestrator, your only valid output modes are: delegate · synthesize · route.
+     …
+```
+
+---
+
 ## Dispatch order in `all-guards`
 
 `all-guards.ts` runs every Stop guard in one dispatch. Order matters because the first match wins:
@@ -146,6 +177,8 @@ Four always-on modules, evaluated in this order (first match wins):
 6. `assertion-guard` — the general unverified-claim guard.
 7. `time-wait-assertion` — a specific, higher-stakes subclass of assertion (silent dead-end); runs after the general guard to catch what it misses.
 8. `effort-time-guard` — the least disruptive nudge, so higher-leverage redirects win on a shared snippet.
+
+`orchestration-guard` is deliberately **absent** from this list — it is opt-in and setup-specific. Wire it as its own Stop hook when you want it.
 
 To change priorities, reorder the module list in `all-guards.ts`, or run a subset via the individual entrypoints in whatever order you register them in `settings.json` (Claude Code runs multiple Stop hooks; the first to return a block wins).
 

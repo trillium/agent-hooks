@@ -30,7 +30,8 @@ These guards encode a specific stance: **an agent's job is to finish, verify, an
 | **quality-guards** | Stop | Four always-on "looks done but isn't" checks bundled: <br>• **coaching** — hands a verification step back to you ("once it deploys, check…") <br>• **scope-or-task** — silently punts ("pre-existing", "out of scope", "leave that for now") <br>• **assertion** — states a checkable fact behind a hedge ("almost certainly returns JSON") <br>• **time-wait** — asserts an async process is "probably still running" without verifying, risking a silent dead-end |
 | **effort-time-guard** | Stop | **Wall-clock effort estimates** ("takes 2 hours", "~30 min to implement", "1–2 days of work"). An LLM has no sense of clock time; these are false precision. Requires reframing in complexity / countables / blast-radius. |
 | **redirect-detection** | UserPromptSubmit | You **correcting course** ("no, use bun not npm", "cancel that", "wrong tool"). Never blocks — injects a high-signal note so the agent registers the correction before acting, and logs it. |
-| **all-guards** | Stop | The recommended all-in-one: runs every Stop guard above in a tuned order (first match wins). |
+| **orchestration-guard** | Stop | *(opt-in, off by default)* For **orchestrator/delegator setups**: the top-level agent implementing inline ("here's the implementation", "I'll edit X.ts", a large code block) instead of delegating. Blocks and redirects to delegate + synthesize. Vocabulary is fully configurable — no assumptions about your agent framework. |
+| **all-guards** | Stop | The recommended all-in-one: runs every general Stop guard above in a tuned order (first match wins). Does **not** include `orchestration-guard` (a solo agent editing code is correct in most setups). |
 
 Why they matter, in one line: **the failure mode of a capable agent is rarely a wrong answer — it's a stop one step before done.** These guards close that gap.
 
@@ -96,6 +97,26 @@ The two YOLO guards only fire while autonomous mode is active. Switch it on eith
 
 When it's off, `yolo-mode-enforcer` is a clean no-op.
 
+## Orchestration mode (opt-in)
+
+If your **top-level agent is an orchestrator** that should delegate implementation to worker agents rather than write code itself, wire the orchestration guard as its own Stop hook (it is deliberately **not** in `all-guards`, because a solo agent editing code directly is correct in most setups):
+
+```json
+{ "type": "command", "command": "bun ~/.claude/hooks/agent-hooks/orchestration-guard.ts" }
+```
+
+Then enable and tune it — it stays disabled until you do:
+
+```bash
+export AGENT_HOOKS_ORCHESTRATION=1
+# Optional: describe your delegation mechanism and allowed direct writes,
+# so the nudge speaks your system's language (no framework is assumed):
+export AGENT_HOOKS_ORCHESTRATION_DELEGATE="spawn a worker agent via <your command>, then synthesize its result"
+export AGENT_HOOKS_ORCHESTRATION_ALLOWED="plans, design docs, and task-tracking entries"
+```
+
+It is additionally a no-op under YOLO mode (delegation enforcement is ceremony YOLO intentionally skips).
+
 ---
 
 ## Verify it works
@@ -125,6 +146,9 @@ All configuration is environment variables — no config file required. Every pa
 | `AGENT_HOOKS_DECISIONS_LOG` | Where captured YOLO decisions are appended | `…/.claude/yolo-decisions.jsonl` |
 | `AGENT_HOOKS_CORRECTIONS_LOG` | Where redirect corrections are appended | `…/.claude/agent-hooks-corrections.jsonl` |
 | `AGENT_HOOKS_SUMMARY_SENTINEL` | Extra regex marking a "complete" closing block (continuation-guard exclusion) | built-in defaults |
+| `AGENT_HOOKS_ORCHESTRATION` | `1`/`true`/`on` enables the opt-in orchestration guard; off otherwise | disabled |
+| `AGENT_HOOKS_ORCHESTRATION_DELEGATE` | Free-text describing how the orchestrator should delegate (shown in the nudge) | generic default |
+| `AGENT_HOOKS_ORCHESTRATION_ALLOWED` | Free-text describing what the orchestrator may write directly | generic default |
 
 ---
 

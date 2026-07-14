@@ -75,6 +75,31 @@ describe('yolo-mode-enforcer entrypoint', () => {
   });
 });
 
+describe('orchestration-guard entrypoint', () => {
+  const impl = { hook_event_name: 'Stop', last_assistant_message: "I'll edit config.ts to add the wrapper." };
+
+  it('is a no-op when not enabled', async () => {
+    const out = await runHook('orchestration-guard.ts', impl, { AGENT_HOOKS_ORCHESTRATION: '' });
+    expect(out.trim()).toBe('');
+  });
+
+  it('blocks inline implementation when enabled', async () => {
+    const out = await runHook('orchestration-guard.ts', impl, { AGENT_HOOKS_ORCHESTRATION: '1' });
+    const verdict = JSON.parse(out);
+    expect(verdict.decision).toBe('block');
+    expect(verdict.reason).toContain('ORCHESTRATION MODE');
+    expect(verdict.reason).not.toMatch(/Forge|Engineer|Architect|subagent_type|brain/i);
+  });
+
+  it('is a no-op under YOLO even when enabled', async () => {
+    const out = await runHook('orchestration-guard.ts', impl, {
+      AGENT_HOOKS_ORCHESTRATION: '1',
+      AGENT_HOOKS_YOLO: '1',
+    });
+    expect(out.trim()).toBe('');
+  });
+});
+
 describe('redirect-detection entrypoint', () => {
   it('injects context on a course correction and never blocks', async () => {
     const out = await runHook('redirect-detection.ts', {

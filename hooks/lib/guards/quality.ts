@@ -213,11 +213,11 @@ export const assertionGuardModule: BehaviorModule = {
 const TIME_WAIT_PATTERNS: LabeledPattern[] = [
   {
     label: 'still-running',
-    rx: /\b(agent|forge|build|deploy|ci|job|task|process)\b.{0,40}\bstill (running|in.?progress|in.?flight|active|executing|working|building|deploying)\b/i,
+    rx: /\b(agent|worker|subagent|build|deploy|ci|pipeline|job|task|process)\b.{0,40}\bstill (running|in.?progress|in.?flight|active|executing|working|building|deploying)\b/i,
   },
   {
     label: 'passive-wait',
-    rx: /\b(I'?ll|will|am)\s+(wait|waiting)\s+(for\s+(the\s+)?(notification|signal|completion|result|agent|forge|build|ci)|until\s+(it|the))\b/i,
+    rx: /\b(I'?ll|will|am)\s+(wait|waiting)\s+(for\s+(the\s+)?(notification|signal|completion|result|agent|worker|subagent|build|ci)|until\s+(it|the))\b/i,
   },
   { label: 'hasnt-finished-yet', rx: /\b(hasn'?t|haven'?t)\s+finished\s+yet\b/i },
   {

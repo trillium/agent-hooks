@@ -17,6 +17,10 @@ import {
 } from '../hooks/lib/guards/quality';
 import { effortTimeGuardModule } from '../hooks/lib/guards/effort-time';
 import {
+  orchestrationGuardModule,
+  isOrchestrationEnabled,
+} from '../hooks/lib/guards/orchestration';
+import {
   yoloDeferralModule,
   yoloWorkLoopModule,
   parseYoloDecisions,
@@ -117,6 +121,62 @@ describe('effort-time-guard', () => {
   });
   it('passes a complexity descriptor', () => {
     expect(effortTimeGuardModule.check('This is a medium-complexity change touching 4 files.', noYolo)).toHaveLength(0);
+  });
+});
+
+describe('orchestration-mode-guard', () => {
+  /** Run a body with a temporary env value, restoring the prior state after. */
+  function withEnv(name: string, value: string | undefined, body: () => void): void {
+    const prev = process.env[name];
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+    try {
+      body();
+    } finally {
+      if (prev === undefined) delete process.env[name];
+      else process.env[name] = prev;
+    }
+  }
+
+  it('is disabled by default (gate closed even outside YOLO)', () => {
+    withEnv('AGENT_HOOKS_ORCHESTRATION', undefined, () => {
+      expect(isOrchestrationEnabled()).toBe(false);
+      expect(gateOpen(orchestrationGuardModule, noYolo)).toBe(false);
+    });
+  });
+
+  it('opens the gate only when explicitly enabled and not in YOLO', () => {
+    withEnv('AGENT_HOOKS_ORCHESTRATION', '1', () => {
+      expect(isOrchestrationEnabled()).toBe(true);
+      expect(gateOpen(orchestrationGuardModule, noYolo)).toBe(true);
+      expect(gateOpen(orchestrationGuardModule, yolo)).toBe(false); // ceremony YOLO skips
+    });
+  });
+
+  it('detects an announced source-file edit', () => {
+    const m = orchestrationGuardModule.check("I'll edit config.ts to add the retry wrapper.", noYolo);
+    expect(m.length).toBeGreaterThan(0);
+  });
+
+  it('detects a large inline code block', () => {
+    const block = '```typescript\n' + 'const x = 1;\n'.repeat(30) + '```';
+    expect(orchestrationGuardModule.check(block, noYolo).length).toBeGreaterThan(0);
+  });
+
+  it('passes a synthesis/routing message', () => {
+    expect(orchestrationGuardModule.check('The worker reported the fix landed; I reviewed the diff.', noYolo)).toHaveLength(0);
+  });
+
+  it('nudge is sanitized (no framework-specific names) and honors overrides', () => {
+    const m = orchestrationGuardModule.check("I'll implement the parser inline.", noYolo);
+    const defaultNudge = orchestrationGuardModule.nudge(m);
+    expect(defaultNudge).toContain('ORCHESTRATION MODE');
+    // No PAI/firstmate-specific vocabulary leaked into the default nudge.
+    expect(defaultNudge).not.toMatch(/Forge|Engineer|Architect|subagent_type|brain|bead/i);
+
+    withEnv('AGENT_HOOKS_ORCHESTRATION_DELEGATE', 'spawn a coder agent via /task', () => {
+      expect(orchestrationGuardModule.nudge(m)).toContain('spawn a coder agent via /task');
+    });
   });
 });
 

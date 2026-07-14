@@ -38,10 +38,17 @@
   "//subset6": "  bun ~/.claude/hooks/agent-hooks/quality-guards.ts",
   "//subset7": "  bun ~/.claude/hooks/agent-hooks/effort-time-guard.ts",
 
+  "//orch": "OPT-IN, orchestrator/delegator setups only (NOT in all-guards). Add as",
+  "//orch2": "its own Stop hook and enable with AGENT_HOOKS_ORCHESTRATION=1:",
+  "//orch3": "  bun ~/.claude/hooks/agent-hooks/orchestration-guard.ts",
+
   "//env": "Optional environment overrides (set under \"env\" or export in your shell):",
   "//env2": "  AGENT_HOOKS_YOLO=1              force YOLO mode on",
   "//env3": "  AGENT_HOOKS_YOLO_FILE=<path>   custom yolo.json state file",
   "//env4": "  AGENT_HOOKS_SCRATCH=<path>     custom scratch/plan file for the work loop",
   "//env5": "  AGENT_HOOKS_LOG=<path>         firing log (empty string disables)",
-  "//env6": "  AGENT_HOOKS_SUMMARY_SENTINEL=<regex>  extend the continuation summary-block exclusion"
+  "//env6": "  AGENT_HOOKS_SUMMARY_SENTINEL=<regex>  extend the continuation summary-block exclusion",
+  "//env7": "  AGENT_HOOKS_ORCHESTRATION=1    enable the opt-in orchestration guard",
+  "//env8": "  AGENT_HOOKS_ORCHESTRATION_DELEGATE=<text>  how the orchestrator should delegate (nudge text)",
+  "//env9": "  AGENT_HOOKS_ORCHESTRATION_ALLOWED=<text>   what it may write directly (nudge text)"
 }
